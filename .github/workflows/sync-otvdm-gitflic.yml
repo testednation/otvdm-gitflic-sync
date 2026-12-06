@@ -1,9 +1,12 @@
-name: Sync otvdm to GitFlic
+name: Sync otvdm to GitHub
 
 on:
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   sync:
@@ -12,26 +15,10 @@ jobs:
       - name: Check out sync repository
         uses: actions/checkout@v4
 
-      - name: Mirror otya128/winevdm Git history to GitFlic
+      - name: Mirror otya128/winevdm to testednation/otvdm
         env:
-          GITFLIC_USER: ${{ secrets.GITFLIC_USER }}
-          GITFLIC_API_TOKEN: ${{ secrets.GITFLIC_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git clone --mirror https://github.com/otya128/winevdm.git winevdm.git
+          git clone --mirror https://github.com/otya128/winevdm.git
           cd winevdm.git
-          git push --mirror "https://${GITFLIC_USER}:${GITFLIC_API_TOKEN}@gitflic.ru/project/starware/otvdm.git"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: pip install requests
-
-      - name: Sync latest AppVeyor build to GitFlic Releases
-        env:
-          GITFLIC_API_TOKEN: ${{ secrets.GITFLIC_API_TOKEN }}
-          GITFLIC_OWNER: starware
-          GITFLIC_PROJECT: otvdm
-        run: python sync_otvdm_to_gitflic.py
+          git push --mirror "https://x-access-token:${GITHUB_TOKEN}@github.com/testednation/otvdm.git"
